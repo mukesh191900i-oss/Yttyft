@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cricket Live Pro</title>
+<style>
+:root{--bg:#07111f;--panel:#101f33;--panel2:#162b45;--gold:#f4c542;--green:#19c37d;--muted:#9eb0c7;--white:#f7fbff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#06101d,#102641);color:var(--white);font-family:Arial,sans-serif}
+header{padding:16px 4%;display:flex;justify-content:space-between;align-items:center;background:#050c16;border-bottom:2px solid var(--gold);gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:900;letter-spacing:1px}.brand span{color:var(--gold)}.tag{color:var(--muted);font-size:12px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 4%;background:#0a1727}
+button,.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--gold);color:#101820}
+nav button{background:#203650;color:white}nav button.active{background:var(--gold);color:#111}
+main{max-width:1200px;margin:18px auto;padding:0 14px}.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+.card{background:linear-gradient(145deg,var(--panel),#0b192a);border:1px solid #29415e;border-radius:14px;padding:16px;box-shadow:0 8px 25px #0004;margin-bottom:15px}
+h2,h3{margin:0 0 12px}h2{font-size:18px;color:var(--gold)}label{display:block;font-size:12px;color:var(--muted);margin:9px 0 5px}
+input,select{width:100%;padding:11px;border-radius:8px;border:1px solid #35506e;background:#071525;color:white}
+.row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scorehero{background:linear-gradient(100deg,#102b4b,#173e60);border-left:5px solid var(--gold);padding:18px;border-radius:12px}
+.teams{display:flex;justify-content:space-between;align-items:center;gap:12px}.bigscore{font-size:clamp(34px,6vw,58px);font-weight:900}.overs{color:#c5d5e8}.status{color:var(--gold);font-weight:bold}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.actions button{font-size:18px;padding:14px 4px}.actions .extra{background:#27496a;color:white}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid #29415e}th{color:var(--gold)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}.pill{background:#233d59;padding:7px 10px;border-radius:20px;font-size:12px}
+.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}.danger{background:#a93636;color:white}.secondary{background:#294766;color:white}
+#overlay{min-height:100vh;background:transparent;display:flex;align-items:flex-end;padding:3vh 2vw}
+.broadcast{width:min(1100px,100%);margin:auto;background:linear-gradient(90deg,#071b31f2,#123f61f2);border:2px solid #e9bd38;border-radius:8px;overflow:hidden;box-shadow:0 6px 25px #0008}
+.broadcasttop{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#e9bd38;color:#081321;font-weight:900}
+.broadcastbody{display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;gap:10px;padding:13px 16px}
+.obig{font-size:clamp(28px,5vw,48px);font-weight:900}.obig small{font-size:14px;color:#d7e5f3}.oname{font-size:15px;font-weight:bold}.subline{font-size:12px;color:#c3d5e7;margin-top:5px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.broadcastbody{grid-template-columns:1fr 1fr}.broadcastbody>div:first-child{grid-column:1/-1}.actions{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div id="normal">
+<header><div><div class="brand">🏏 CRICKET <span>LIVE PRO</span></div><div class="tag">TV BROADCAST SCOREBOARD • हिंदी + English</div></div><div class="pills"><span class="pill" id="connection">Local mode</span><a class="btn" href="?overlay=1" target="_blank" style="text-decoration:none">Open Overlay ↗</a></div></header>
+<nav><button class="active" data-tab="scorer">Scorer / स्कोर</button><button data-tab="players">Players / खिलाड़ी</button><button data-tab="settings">Settings / सेटिंग</button></nav>
+<main>
+<section id="scorer" class="tab">
+<div class="grid"><div>
+<div class="card scorehero"><div class="teams"><div><div class="tag" id="batTeamLabel">BATTING</div><h2 id="batTeam">TEAM A</h2></div><div style="text-align:right"><div class="bigscore" id="score">0/0</div><div class="overs" id="overText">0.0 Overs</div></div></div><div class="row" style="margin-top:12px"><div><div class="small">CRR</div><b id="crr">0.00</b></div><div><div class="small">Target</div><b id="target">—</b></div></div></div>
+<div class="card"><h2>Update Score / स्कोर अपडेट</h2><div class="actions">
+<button onclick="addRuns(0)">0</button><button onclick="addRuns(1)">1</button><button onclick="addRuns(2)">2</button><button onclick="addRuns(3)">3</button>
+<button onclick="addRuns(4)">4</button><button onclick="addRuns(6)">6</button><button class="extra" onclick="extra('wd')">Wide</button><button class="extra" onclick="extra('nb')">No Ball</button>
+<button class="extra" onclick="extra('b')">Bye</button><button class="extra" onclick="extra('lb')">Leg Bye</button><button class="danger" onclick="wicket()">Wicket</button><button class="secondary" onclick="undo()">Undo</button>
+</div><p class="small">Each button records one delivery. Wide / No Ball add one extra run. Wicket records one wicket.</p></div>
+<div class="card"><h2>Current Batters / बल्लेबाज</h2><table><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th></tr></thead><tbody id="batters"></tbody></table></div>
+</div><div>
+<div class="card"><h2>Bowler / गेंदबाज</h2><div class="row"><div><label>Bowler name</label><input id="bowlerName" value="Bowler 1" onchange="updateBowler()"></div><div><label>Overs</label><input id="bowlerOvers" disabled value="0.0"></div></div><div class="row"><div><label>Runs conceded</label><input id="bowlerRuns" disabled value="0"></div><div><label>Wickets</label><input id="bowlerWickets" disabled value="0"></div></div></div>
+<div class="card"><h2>Recent Balls / पिछली गेंदें</h2><div class="pills" id="recent"><span class="pill">No balls yet</span></div></div>
+<div class="card"><h2>Match Controls</h2><label>Overs limit</label><input id="oversLimit" type="number" min="1" max="50" value="20" onchange="save()"><button class="secondary" style="width:100%;margin-top:10px" onclick="endOver()">End over / ओवर समाप्त</button><button class="danger" style="width:100%;margin-top:8px" onclick="resetMatch()">Reset match / रीसेट</button></div>
+</div></div>
+<div class="card"><h2>Score Summary / स्कोर सारांश</h2><div id="summary" class="small">Match started • मैच शुरू</div></div>
+</section>
+<section id="players" class="tab hidden"><div class="card"><h2>Teams & Players / टीमें और खिलाड़ी</h2><div class="row"><div><label>Batting team</label><input id="teamA" value="TEAM A"></div><div><label>Bowling team</label><input id="teamB" value="TEAM B"></div></div><div class="row"><div><label>Striker</label><input id="striker" value="Batter 1"></div><div><label>Non-striker</label><input id="nonStriker" value="Batter 2"></div></div><div class="row"><div><label>Bowler</label><input id="bowlerEdit" value="Bowler 1"></div><div><label>Best player / Player of match</label><input id="bestPlayer" placeholder="Player name"></div></div><button style="margin-top:12px" onclick="applyPlayers()">Save players / सेव करें</button></div></section>
+<section id="settings" class="tab hidden"><div class="card"><h2>Cloud Sync / क्लाउड सिंक</h2><p class="small">दो मोबाइल में लाइव स्कोर भेजने के लिए Firebase Realtime Database की जानकारी भरें। खाली छोड़ने पर यह वेबसाइट इसी डिवाइस में सेव करेगी।</p><label>Firebase Database URL</label><input id="dbUrl" placeholder="https://your-project-default-rtdb.firebaseio.com"><label>Firebase Web API Key</label><input id="apiKey" placeholder="Firebase API key"><label>Firebase Project ID</label><input id="projectId" placeholder="your-project-id"><label>Match Room ID (दोनों मोबाइल में एक जैसा)</label><input id="roomId" value="match1"><button style="margin-top:12px" onclick="connectCloud()">Connect Cloud / कनेक्ट करें</button><p class="small" id="cloudMsg">Cloud not configured. Local save is active.</p></div>
+<div class="card"><h2>Overlay / स्ट्रीमिंग</h2><p>Overlay लिंक में <b>?overlay=1</b> जुड़ा होता है। Cloud sync चालू होने पर दूसरे मोबाइल या Prism browser source में वही Room ID वाला लिंक खोलें।</p><button onclick="copyOverlay()">Copy overlay link</button></div></section>
+</main></div>
+<div id="overlay" class="hidden"><div class="broadcast"><div class="broadcasttop"><span>🏏 CRICKET LIVE</span><span id="oStatus">LIVE • T20</span><span id="oOver">0.0 OVERS</span></div><div class="broadcastbody"><div><div class="oname" id="oTeam">TEAM A</div><div class="obig" id="oScore">0/0 <small>(0.0)</small></div><div class="subline" id="oRunrate">CRR 0.00</div></div><div><div class="oname" id="oBat1">Batter 1  0*</div><div class="subline" id="oBat2">Batter 2  0</div><div class="subline" id="oRecent">BALLS: —</div></div><div><div class="oname" id="oBowler">Bowler 1</div><div class="subline" id="oBowlerStats">0.0 OV • 0 RUN • 0 WKT</div><div class="subline" id="oBest">PLAYER: —</div></div></div></div></div>
+<script>
+const KEY='clp_state_v1';
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||{teamA:'TEAM A',teamB:'TEAM B',striker:'Batter 1',nonStriker:'Batter 2',bowler:'Bowler 1',best:'',runs:0,wickets:0,balls:0,batters:[{name:'Batter 1',r:0,b:0,f:0,s:0},{name:'Batter 2',r:0,b:0,f:0,s:0}],bowlerRuns:0,bowlerW:0,recent:[],history:[],limit:20};
+let db=null,room='match1',firebaseReady=false;
+const $=id=>document.getElementById(id);
+function overs(){return Math.floor(S.balls/6)+'.'+S.balls%6}
+function current(){return S.batters[0]}
+function save(){S.limit=+(($('oversLimit')||{}).value||S.limit||20);localStorage.setItem(KEY,JSON.stringify(S));render();if(db&&firebaseReady)db.ref('matches/'+room).set(S).catch(e=>$('cloudMsg').textContent='Sync error: '+e.message)}
+function snapshot(){S.history.push(JSON.stringify({...S,history:[]}));if(S.history.length>30)S.history.shift()}
+function legalBall(){S.balls++}
+function addRuns(n){snapshot();S.runs+=n;current().r+=n;current().b++;if(n===4)current().f++;if(n===6)current().s++;S.bowlerRuns+=n;legalBall();pushRecent(String(n));save()}
+function extra(type){snapshot();if(type==='wd'||type==='nb'){S.runs++;S.bowlerRuns++;pushRecent(type.toUpperCase());}else{S.runs++;current().b++;S.bowlerRuns++;legalBall();pushRecent(type.toUpperCase())}save()}
+function wicket(){snapshot();S.wickets++;S.bowlerW++;current().b++;legalBall();pushRecent('W');S.batters[0]={name:'New Batter',r:0,b:0,f:0,s:0};S.striker='New Batter';save()}
+function pushRecent(v){S.recent.push(v);S.recent=S.recent.slice(-8)}
+function undo(){if(!S.history.length)return alert('Nothing to undo');let old=JSON.parse(S.history.pop());old.history=S.history;S=old;save()}
+function endOver(){if(S.balls%6!==0)return alert('Complete 6 legal balls first');[S.batters[0],S.batters[1]]=[S.batters[1],S.batters[0]];save()}
+function updateBowler(){S.bowler=$('bowlerName').value;save()}
+function applyPlayers(){S.teamA=$('teamA').value||'TEAM A';S.teamB=$('teamB').value||'TEAM B';S.striker=$('striker').value||'Batter 1';S.nonStriker=$('nonStriker').value||'Batter 2';S.bowler=$('bowlerEdit').value||'Bowler 1';S.best=$('bestPlayer').value;S.batters[0].name=S.striker;S.batters[1].name=S.nonStriker;save();alert('Saved / सेव हो गया')}
+function resetMatch(){if(!confirm('Reset all match scores? / पूरा स्कोर रीसेट करें?'))return;let a=S.teamA,b=S.teamB,lim=S.limit;S={teamA:a,teamB:b,striker:'Batter 1',nonStriker:'Batter 2',bowler:'Bowler 1',best:'',runs:0,wickets:0,balls:0,batters:[{name:'Batter 1',r:0,b:0,f:0,s:0},{name:'Batter 2',r:0,b:0,f:0,s:0}],bowlerRuns:0,bowlerW:0,recent:[],history:[],limit:lim};save()}
+function render(){let crr=S.balls?(S.runs/(S.balls/6)).toFixed(2):'0.00';$('batTeam').textContent=S.teamA;$('score').textContent=S.runs+'/'+S.wickets;$('overText').textContent=overs()+' Overs';$('crr').textContent=crr;$('target').textContent='—';$('batters').innerHTML=S.batters.map((b,i)=>`<tr><td>${esc(b.name)} ${i===0?'*':''}</td><td>${b.r}</td><td>${b.b}</td><td>${b.f}</td><td>${b.s}</td></tr>`).join('');$('bowlerName').value=S.bowler;$('bowlerOvers').value=Math.floor(S.balls/6)+'.'+S.balls%6;$('bowlerRuns').value=S.bowlerRuns;$('bowlerWickets').value=S.bowlerW;$('recent').innerHTML=(S.recent.length?S.recent:['—']).map(x=>`<span class="pill">${esc(x)}</span>`).join('');$('summary').textContent=`${S.teamA}: ${S.runs}/${S.wickets} in ${overs()} overs • CRR ${crr} • Best player: ${S.best||'—'}`;renderOverlay()}
+function renderOverlay(){let crr=S.balls?(S.runs/(S.balls/6)).toFixed(2):'0.00';$('oTeam').textContent=S.teamA+' vs '+S.teamB;$('oScore').innerHTML=S.runs+'/'+S.wickets+' <small>('+overs()+')</small>';$('oOver').textContent=overs()+' OVERS';$('oRunrate').textContent='CRR '+crr;$('oBat1').textContent=S.batters[0].name+'  '+S.batters[0].r+'* ('+S.batters[0].b+')';$('oBat2').textContent=S.batters[1].name+'  '+S.batters[1].r+' ('+S.batters[1].b+')';$('oRecent').textContent='BALLS: '+(S.recent.join('  ')||'—');$('oBowler').textContent=S.bowler;$('oBowlerStats').textContent=Math.floor(S.balls/6)+'.'+S.balls%6+' OV • '+S.bowlerRuns+' RUN • '+S.bowlerW+' WKT';$('oBest').textContent='PLAYER: '+(S.best||'—')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')});
+function copyOverlay(){let u=location.href.split('?')[0]+'?overlay=1&room='+encodeURIComponent($('roomId').value||room);navigator.clipboard?.writeText(u).then(()=>alert('Overlay link copied')).catch(()=>prompt('Copy this link',u))}
+async function connectCloud(){let url=$('dbUrl').value.trim(),key=$('apiKey').value.trim(),pid=$('projectId').value.trim();room=$('roomId').value.trim()||'match1';if(!url||!key||!pid)return alert('Enter Firebase URL, API key and Project ID');$('cloudMsg').textContent='Connecting…';try{if(!window.firebase){await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js')}if(!firebase.apps.length)firebase.initializeApp({apiKey:key,databaseURL:url,projectId:pid});db=firebase.database();firebaseReady=true;db.ref('matches/'+room).on('value',snap=>{let v=snap.val();if(v&&v.runs!==undefined){S={...S,...v};localStorage.setItem(KEY,JSON.stringify(S));render()}});$('connection').textContent='Cloud connected';$('cloudMsg').textContent='Connected to room: '+room+' • Use same Firebase settings and Room ID on both devices.'}catch(e){$('cloudMsg').textContent='Connection failed: '+e.message}}
+function loadScript(src){return new Promise((res,rej)=>{let s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(Error('Could not load Firebase library'));document.head.appendChild(s)})}
+if(new URLSearchParams(location.search).get('overlay')==='1'){document.body.style.background='transparent';$('normal').classList.add('hidden');$('overlay').classList.remove('hidden');room=new URLSearchParams(location.search).get('room')||'match1';}
+render();
+</script>
+</body></html>
